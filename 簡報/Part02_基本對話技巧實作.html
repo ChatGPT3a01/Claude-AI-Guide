@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 2 - 基本對話技巧實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .nav-bar {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; z-index: 10000;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white; padding: 8px 20px; border-radius: 20px;
+            cursor: pointer; font-size: 14px; font-weight: 600;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-buttons { display: flex; gap: 12px; }
+        .nav-arrow {
+            position: fixed; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.25); color: white;
+            width: 60px; height: 60px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            font-size: 24px; cursor: pointer; z-index: 9000;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .nav-arrow:hover { background: rgba(255,255,255,0.5); }
+        .prev-arrow { left: 30px; }
+        .next-arrow { right: 30px; }
+        .slide {
+            position: absolute; top: 60px; left: 0; width: 100%;
+            height: calc(100vh - 60px); display: none;
+            align-items: center; justify-content: center;
+            padding: 40px; opacity: 0; transition: opacity 0.4s;
+        }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px; padding: 50px;
+            max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        h1 { color: #2563EB; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #1D4ED8; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #2563EB; padding-bottom: 10px; }
+        h3 { color: #2563EB; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #2563EB, #3B82F6); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #DBEAFE; border-color: #2563EB; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .warning { background: #FEE2E2; border-color: #EF4444; }
+        .demo-box {
+            background: #1e1e1e; color: #d4d4d4; padding: 20px;
+            border-radius: 12px; margin: 15px 0;
+            font-family: 'Consolas', monospace; font-size: 16px; white-space: pre-wrap;
+        }
+        .demo-label { color: #3B82F6; font-weight: bold; margin-bottom: 10px; display: block; }
+        .response-box {
+            background: #0d3d0d; color: #d4d4d4; padding: 20px;
+            border-radius: 12px; margin: 15px 0;
+            font-family: 'Microsoft JhengHei', sans-serif; font-size: 16px;
+        }
+        .response-label { color: #10B981; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #DBEAFE; padding: 20px; border-radius: 15px; border: 2px solid #2563EB; }
+        .vs-box { display: flex; gap: 20px; margin: 20px 0; }
+        .vs-bad { background: #FEE2E2; padding: 15px; border-radius: 10px; flex: 1; border: 2px solid #EF4444; }
+        .vs-good { background: #D1FAE5; padding: 15px; border-radius: 10px; flex: 1; border: 2px solid #10B981; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .indicators {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 10px; z-index: 4000;
+            background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px;
+        }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #3B82F6; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col, .vs-box { grid-template-columns: 1fr; flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 2 - 基本對話技巧實作</div>
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button>
+        </div>
+    </div>
+
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <!-- Slide 1: 封面 -->
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">💬</div>
+            <h1>基本對話技巧實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 2：學會問出好問題，獲得好答案</p>
+            <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <span class="highlight">清晰提問</span>
+                <span class="highlight">具體描述</span>
+                <span class="highlight">追問技巧</span>
+                <span class="highlight">實戰練習</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: 好問題 vs 壞問題 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎯 好問題 vs 壞問題</h2>
+            <p>問題的品質決定答案的品質！</p>
+
+            <div class="vs-box">
+                <div class="vs-bad">
+                    <h3>❌ 壞問題</h3>
+                    <p>「幫我寫程式」</p>
+                    <p style="color: #DC2626; font-size: 14px;">太模糊，不知道要寫什麼</p>
+                </div>
+                <div class="vs-good">
+                    <h3>✅ 好問題</h3>
+                    <p>「請用 Python 寫一個計算 BMI 的函式，輸入身高(公分)和體重(公斤)，輸出 BMI 值」</p>
+                    <p style="color: #059669; font-size: 14px;">明確、具體、可執行</p>
+                </div>
+            </div>
+
+            <div class="box info">
+                <strong>💡 關鍵原則：</strong>告訴 Claude「做什麼」+「怎麼做」+「要什麼格式」
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: 實作 - 資訊查詢 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📚 實作：資訊查詢</h2>
+
+            <h3>練習 1：基本查詢</h3>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+什麼是機器學習？請用簡單的話解釋，像是在跟一個沒有技術背景的人說明
+            </div>
+
+            <h3>練習 2：比較型查詢</h3>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+請比較 Python 和 JavaScript 這兩種程式語言，用表格列出它們的：
+1. 主要用途
+2. 學習難度
+3. 就業市場需求
+            </div>
+
+            <div class="box success">
+                <strong>✨ 技巧：</strong>指定輸出格式（表格、列點、步驟）能得到更清楚的回答
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: 實作 - 任務分解 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📋 實作：任務分解</h2>
+
+            <h3>練習：把大任務拆成小步驟</h3>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+我想學習網頁開發，請幫我規劃學習路徑，分成：
+1. 入門階段（要學什麼）
+2. 進階階段（要學什麼）
+3. 實作階段（做什麼專案）
+
+每個階段列出 3-5 個重點
+            </div>
+
+            <div class="response-box">
+                <span class="response-label">🤖 Claude 回覆範例</span>
+## 網頁開發學習路徑
+
+### 入門階段
+1. HTML - 網頁結構基礎
+2. CSS - 樣式與排版
+3. JavaScript 基礎 - 互動功能
+4. 開發工具使用（VS Code）
+5. Git 版本控制基礎
+...
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: 追問技巧 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔄 追問技巧</h2>
+            <p>不滿意答案？追問讓回答更精準！</p>
+
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>追問方式 1：請求更多細節</h3>
+                    <div class="demo-box" style="background: #1e3a5f;">
+                        <span class="demo-label">👤 追問</span>
+可以針對第 2 點說明更詳細嗎？
+                    </div>
+                </div>
+                <div class="concept-card">
+                    <h3>追問方式 2：換個角度</h3>
+                    <div class="demo-box" style="background: #1e3a5f;">
+                        <span class="demo-label">👤 追問</span>
+可以用比喻的方式再解釋一次嗎？
+                    </div>
+                </div>
+                <div class="concept-card">
+                    <h3>追問方式 3：要求範例</h3>
+                    <div class="demo-box" style="background: #1e3a5f;">
+                        <span class="demo-label">👤 追問</span>
+可以給我一個實際的例子嗎？
+                    </div>
+                </div>
+                <div class="concept-card">
+                    <h3>追問方式 4：調整風格</h3>
+                    <div class="demo-box" style="background: #1e3a5f;">
+                        <span class="demo-label">👤 追問</span>
+請用更口語化/更專業的方式重寫
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: 實作 - 列點整理 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 實作：讓 Claude 幫你整理資訊</h2>
+
+            <h3>練習：會議記錄整理</h3>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+請幫我整理以下會議內容成條列式重點：
+
+今天開會討論了新產品上市的時程，預計下個月15號正式發布。行銷部門說社群宣傳已經準備好了，但是還需要等產品部確認最終規格。另外財務提到預算可能要再追加10萬，因為包裝設計改了。下次會議訂在下週三下午兩點。
+            </div>
+
+            <div class="response-box">
+                <span class="response-label">🤖 Claude 整理結果</span>
+## 會議重點整理
+
+**📅 時程**
+- 產品上市日期：下個月 15 號
+
+**📢 行銷進度**
+- 社群宣傳：已準備完成
+- 待確認：產品最終規格
+
+**💰 預算**
+- 需追加：10 萬元
+- 原因：包裝設計變更
+
+**📌 下次會議**
+- 時間：下週三下午 2:00
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: 實作 - 腦力激盪 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>💡 實作：腦力激盪</h2>
+
+            <h3>練習：產生創意點子</h3>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+我想開一家以「貓」為主題的咖啡廳，請幫我想 10 個有創意的店名，要求：
+1. 好記、好唸
+2. 有貓的元素
+3. 給人溫馨的感覺
+            </div>
+
+            <div class="response-box">
+                <span class="response-label">🤖 Claude 回覆範例</span>
+1. 貓掌咖啡 Paw Café
+2. 喵嗚時光
+3. 貓咪客廳 Cat's Living Room
+4. 呼嚕呼嚕咖啡館
+5. 貓島 Nekojima
+...
+            </div>
+
+            <div class="box info">
+                <strong>💡 進階技巧：</strong>不滿意可以說「再給我 10 個不同風格的」
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: 實作 - 問題解決 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔧 實作：問題解決</h2>
+
+            <h3>練習：描述問題求解答</h3>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+我的 Excel 檔案打不開，出現「檔案損壞」的錯誤訊息。這個檔案很重要，裡面有這個月的銷售報表。
+
+請告訴我：
+1. 可能的原因
+2. 有哪些方法可以嘗試修復
+3. 如何預防未來再發生
+            </div>
+
+            <div class="box success">
+                <strong>✨ 描述問題的要點：</strong>
+                <ul>
+                    <li>說明發生什麼事（錯誤訊息）</li>
+                    <li>提供背景資訊（檔案類型、重要性）</li>
+                    <li>明確說出你需要什麼幫助</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: 對話禮儀與注意事項 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>⚠️ 對話注意事項</h2>
+
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>✅ 建議做的事</h3>
+                    <ul>
+                        <li>提供足夠的背景資訊</li>
+                        <li>一次問一個主題</li>
+                        <li>不確定就追問</li>
+                        <li>告訴 Claude 你的程度</li>
+                        <li>說明預期的輸出格式</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>❌ 避免的事</h3>
+                    <ul>
+                        <li>問題太模糊或太廣</li>
+                        <li>一次問太多不相關的問題</li>
+                        <li>提供敏感個資</li>
+                        <li>完全不提供背景</li>
+                        <li>期待 Claude 知道最新資訊</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="box warning">
+                <strong>🔒 隱私提醒：</strong>不要分享密碼、身分證字號、信用卡號等敏感資訊！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: 總結與練習 -->
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 2 總結</h2>
+
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>如何問出好問題</li>
+                        <li>追問技巧</li>
+                        <li>讓 Claude 整理資訊</li>
+                        <li>腦力激盪產生點子</li>
+                        <li>描述問題求解答</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>用 Claude 整理一份會議/課程筆記</li>
+                        <li>請 Claude 幫你想 10 個 _____ 的點子</li>
+                        <li>描述一個生活問題請 Claude 解答</li>
+                        <li>練習追問至少 3 次</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 3 - 提示詞工程實作，學會進階的提問技巧！
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function createIndicators() {
+            const container = document.querySelector('.indicators');
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === 0 ? ' active' : '');
+                dot.onclick = () => goToSlide(i);
+                container.appendChild(dot);
+            }
+        }
+
+        function updateSlide() {
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+            document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+        }
+
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'f') toggleFullscreen();
+        });
+
+        createIndicators();
+    </script>
+</body>
+</html>

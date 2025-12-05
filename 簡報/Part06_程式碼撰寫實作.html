@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 6 - 程式碼撰寫實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #0891B2 0%, #06B6D4 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; } .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #0891B2; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #0E7490; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #0891B2; padding-bottom: 10px; }
+        h3 { color: #0891B2; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #0891B2, #06B6D4); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #CFFAFE; border-color: #0891B2; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .code-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 14px; overflow-x: auto; }
+        .code-label { color: #06B6D4; font-weight: bold; margin-bottom: 10px; display: block; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #06B6D4; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #CFFAFE; padding: 20px; border-radius: 15px; border: 2px solid #0891B2; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .lang-tag { display: inline-block; background: #0891B2; color: white; padding: 3px 12px; border-radius: 15px; font-size: 14px; margin: 3px; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #06B6D4; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 6 - 程式碼撰寫實作</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">💻</div>
+            <h1>程式碼撰寫實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 6：讓 Claude 成為你的程式助手</p>
+            <div style="margin-top: 30px;">
+                <span class="highlight">撰寫程式</span>
+                <span class="highlight">解釋程式碼</span>
+                <span class="highlight">Debug 除錯</span>
+                <span class="highlight">程式優化</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🛠️ Claude 支援的程式語言</h2>
+            <div style="margin: 30px 0;">
+                <span class="lang-tag">Python</span>
+                <span class="lang-tag">JavaScript</span>
+                <span class="lang-tag">TypeScript</span>
+                <span class="lang-tag">Java</span>
+                <span class="lang-tag">C / C++</span>
+                <span class="lang-tag">C#</span>
+                <span class="lang-tag">Go</span>
+                <span class="lang-tag">Rust</span>
+                <span class="lang-tag">PHP</span>
+                <span class="lang-tag">Ruby</span>
+                <span class="lang-tag">Swift</span>
+                <span class="lang-tag">Kotlin</span>
+                <span class="lang-tag">SQL</span>
+                <span class="lang-tag">HTML/CSS</span>
+                <span class="lang-tag">Shell</span>
+            </div>
+            <div class="box info">
+                <strong>💡 Claude 擅長：</strong>寫程式、解釋程式碼、找 Bug、優化效能、轉換語言、寫測試
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>✍️ 實作 1：請 Claude 寫程式</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請用 Python 寫一個函式，功能是：
+- 輸入：一個數字列表
+- 輸出：列表中的最大值、最小值、平均值
+- 請加上註解說明</div>
+            <div class="code-box"><span class="code-label">🤖 Claude 回覆</span>
+def analyze_numbers(numbers):
+    """
+    分析數字列表，回傳最大值、最小值和平均值
+
+    Args:
+        numbers: 數字列表
+    Returns:
+        dict: 包含 max, min, avg 的字典
+    """
+    if not numbers:
+        return {"max": None, "min": None, "avg": None}
+
+    return {
+        "max": max(numbers),
+        "min": min(numbers),
+        "avg": sum(numbers) / len(numbers)
+    }
+
+# 使用範例
+data = [23, 45, 12, 67, 34, 89, 21]
+result = analyze_numbers(data)
+print(f"最大值: {result['max']}")  # 89
+print(f"最小值: {result['min']}")  # 12
+print(f"平均值: {result['avg']:.2f}")  # 41.57</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔍 實作 2：解釋程式碼</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請解釋這段程式碼在做什麼，用初學者能懂的方式：
+
+```python
+def fib(n):
+    return n if n < 2 else fib(n-1) + fib(n-2)
+```</div>
+            <div class="demo-box"><span class="demo-label">👤 進階請求</span>
+請用以下格式解釋這段程式碼：
+1. 這段程式碼的功能是什麼？
+2. 逐行解釋每一行在做什麼
+3. 舉一個實際執行的例子
+4. 這個寫法有什麼優缺點？</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🐛 實作 3：Debug 除錯</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+這段程式碼有 bug，請幫我找出問題並修正：
+
+```python
+def calculate_average(scores):
+    total = 0
+    for score in scores:
+        total += score
+    average = total / len(scores)
+    return average
+
+result = calculate_average([])
+print(result)
+```</div>
+            <div class="box success">
+                <strong>🤖 Claude 會指出：</strong>
+                <ul>
+                    <li>問題：空列表會導致除以零錯誤</li>
+                    <li>解決：加上空列表檢查</li>
+                    <li>提供修正後的程式碼</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>⚡ 實作 4：程式優化</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請優化這段程式碼的效能：
+
+```python
+def find_duplicates(lst):
+    duplicates = []
+    for i in range(len(lst)):
+        for j in range(i + 1, len(lst)):
+            if lst[i] == lst[j] and lst[i] not in duplicates:
+                duplicates.append(lst[i])
+    return duplicates
+```
+
+請說明：
+1. 原本的時間複雜度
+2. 優化後的時間複雜度
+3. 優化的方法</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔄 實作 5：語言轉換</h2>
+            <div class="demo-box"><span class="demo-label">👤 Python 轉 JavaScript</span>
+請把這段 Python 程式碼轉換成 JavaScript：
+
+```python
+def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+names = ["Alice", "Bob", "Charlie"]
+for name in names:
+    print(greet(name))
+```</div>
+            <div class="demo-box"><span class="demo-label">👤 SQL 轉 ORM</span>
+請把這段 SQL 轉換成 Python SQLAlchemy ORM：
+
+```sql
+SELECT users.name, COUNT(orders.id) as order_count
+FROM users
+LEFT JOIN orders ON users.id = orders.user_id
+GROUP BY users.id
+HAVING order_count > 5
+```</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🧪 實作 6：寫測試</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請為以下函式寫單元測試（使用 pytest）：
+
+```python
+def validate_email(email):
+    import re
+    pattern = r'^[\w\.-]+@[\w\.-]+\.\w+$'
+    return bool(re.match(pattern, email))
+```
+
+測試案例應該包含：
+1. 有效的 email
+2. 無效的 email（各種情況）
+3. 邊界情況</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📚 實作 7：學習新語法</h2>
+            <div class="demo-box"><span class="demo-label">👤 學習新功能</span>
+我是 Python 初學者，請用簡單的例子教我什麼是「列表推導式 (List Comprehension)」，包含：
+1. 基本語法
+2. 3 個由簡單到複雜的範例
+3. 什麼時候該用，什麼時候不該用</div>
+            <div class="demo-box"><span class="demo-label">👤 比較寫法</span>
+JavaScript 的 async/await 和 Promise 有什麼差別？
+請用相同的例子分別示範兩種寫法</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>💡 程式碼提問技巧</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>✅ 好的提問方式</h3>
+                    <ul>
+                        <li>說明程式語言版本</li>
+                        <li>提供錯誤訊息</li>
+                        <li>說明預期結果 vs 實際結果</li>
+                        <li>提供最小可重現範例</li>
+                        <li>說明使用的框架/函式庫</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>❌ 避免的提問方式</h3>
+                    <ul>
+                        <li>只說「不能用」沒給錯誤訊息</li>
+                        <li>貼超長程式碼沒標重點</li>
+                        <li>沒說明想達成什麼效果</li>
+                        <li>混合多個不相關的問題</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 6 總結</h2>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>請 Claude 寫程式</li>
+                        <li>讓 Claude 解釋程式碼</li>
+                        <li>Debug 除錯</li>
+                        <li>程式效能優化</li>
+                        <li>程式語言轉換</li>
+                        <li>撰寫單元測試</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>請 Claude 寫一個實用的小工具</li>
+                        <li>貼一段你不懂的程式碼請 Claude 解釋</li>
+                        <li>請 Claude 幫你的程式碼 Code Review</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 7 - 寫作創作實作
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>

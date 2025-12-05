@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 9 - 數據分析實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; } .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #4F46E5; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #3730A3; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #4F46E5; padding-bottom: 10px; }
+        h3 { color: #4F46E5; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #4F46E5, #6366F1); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #E0E7FF; border-color: #4F46E5; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #6366F1; font-weight: bold; margin-bottom: 10px; display: block; }
+        .data-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        .data-table th, .data-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .data-table th { background: #4F46E5; color: white; }
+        .data-table tr:nth-child(even) { background: #E0E7FF; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #E0E7FF; padding: 20px; border-radius: 15px; border: 2px solid #4F46E5; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #6366F1; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 9 - 數據分析實作</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">📊</div>
+            <h1>數據分析實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 9：讓 Claude 成為你的數據分析師</p>
+            <div style="margin-top: 30px;">
+                <span class="highlight">數據整理</span>
+                <span class="highlight">趨勢分析</span>
+                <span class="highlight">報告生成</span>
+                <span class="highlight">洞察建議</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📋 實作 1：數據整理</h2>
+            <div class="demo-box"><span class="demo-label">👤 整理雜亂數據</span>
+請幫我整理以下銷售數據成表格：
+
+一月份賣了150件，營收45000元
+二月份賣了180件，營收54000元
+三月份賣了200件，營收60000元
+四月份賣了165件，營收49500元
+
+請加上：
+1. 月增率
+2. 單價計算
+3. 累計總數</div>
+            <table class="data-table">
+                <tr><th>月份</th><th>銷量</th><th>營收</th><th>單價</th><th>月增率</th><th>累計銷量</th></tr>
+                <tr><td>一月</td><td>150</td><td>45,000</td><td>300</td><td>-</td><td>150</td></tr>
+                <tr><td>二月</td><td>180</td><td>54,000</td><td>300</td><td>+20%</td><td>330</td></tr>
+                <tr><td>三月</td><td>200</td><td>60,000</td><td>300</td><td>+11%</td><td>530</td></tr>
+                <tr><td>四月</td><td>165</td><td>49,500</td><td>300</td><td>-17.5%</td><td>695</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📈 實作 2：趨勢分析</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+以下是我們過去 12 個月的網站流量數據：
+
+1月: 10,000 / 2月: 12,000 / 3月: 11,500
+4月: 15,000 / 5月: 18,000 / 6月: 22,000
+7月: 20,000 / 8月: 19,000 / 9月: 25,000
+10月: 28,000 / 11月: 35,000 / 12月: 32,000
+
+請分析：
+1. 整體趨勢是什麼？
+2. 哪幾個月有明顯變化？可能原因是什麼？
+3. 下一季的預測？
+4. 有什麼建議？</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🧮 實作 3：計算與公式</h2>
+            <div class="demo-box"><span class="demo-label">👤 財務計算</span>
+請幫我計算以下商業指標：
+
+數據：
+- 總營收：1,200,000 元
+- 總成本：800,000 元
+- 總投資額：500,000 元
+- 客戶數：200 人
+- 訂單數：350 筆
+
+請計算：
+1. 毛利率
+2. 投資報酬率 (ROI)
+3. 客戶平均價值 (ARPU)
+4. 平均訂單金額 (AOV)
+5. 客戶回購率（假設平均客戶訂單 1.75 筆）
+
+請列出計算公式和結果</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📊 實作 4：問卷數據分析</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+這是我們客戶滿意度調查的結果（100份問卷）：
+
+Q1: 整體滿意度（1-5分）
+5分: 35人 / 4分: 40人 / 3分: 15人 / 2分: 7人 / 1分: 3人
+
+Q2: 會推薦給朋友嗎？
+會: 70人 / 可能會: 20人 / 不會: 10人
+
+Q3: 最滿意的部分（可複選）
+產品品質: 65 / 客服態度: 58 / 價格: 42 / 送貨速度: 55
+
+請分析：
+1. 計算 NPS（淨推薦值）
+2. 滿意度平均分數
+3. 主要優勢和需要改進的地方
+4. 給我 3 個具體的改進建議</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 實作 5：自動生成報告</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請根據以下數據，幫我生成一份專業的月報告：
+
+【本月業績數據】
+- 營收：$850,000（上月 $780,000）
+- 訂單數：425 筆（上月 380 筆）
+- 新客戶：85 人（上月 72 人）
+- 客訴案件：12 件（上月 18 件）
+- 網站流量：45,000（上月 38,000）
+
+報告格式要求：
+1. 執行摘要（3-5 行）
+2. 關鍵指標表格（含月增率）
+3. 重點發現（3 點）
+4. 建議行動（3 點）
+5. 下月目標建議</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔍 實作 6：異常偵測</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+以下是我們每天的訂單數，請幫我找出異常數據：
+
+週一: 45, 週二: 52, 週三: 48, 週四: 150, 週五: 55
+週六: 38, 週日: 35, 週一: 47, 週二: 8, 週三: 51
+
+請分析：
+1. 找出異常的數據點
+2. 說明為什麼它們是異常的
+3. 可能的原因猜測
+4. 建議如何處理這些異常值</div>
+            <div class="box info">
+                <strong>💡 用途：</strong>財務審計、庫存管理、網站監控、銷售分析
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎯 實作 7：A/B 測試分析</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+我們做了一個 A/B 測試，比較兩個購買按鈕的設計：
+
+版本 A（藍色按鈕）：
+- 曝光數：5,000
+- 點擊數：250
+- 轉換數：50
+
+版本 B（橘色按鈕）：
+- 曝光數：5,000
+- 點擊數：320
+- 轉換數：58
+
+請分析：
+1. 計算各版本的點擊率和轉換率
+2. 哪個版本表現較好？
+3. 差異有統計顯著性嗎？
+4. 你的建議是什麼？</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>💡 實作 8：數據視覺化建議</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+我有以下數據需要製作圖表給老闆看：
+
+1. 過去 12 個月的營收趨勢
+2. 5 個產品類別的銷售佔比
+3. 不同年齡層客戶的分布
+4. 各門市的業績比較
+5. 客戶滿意度的變化
+
+請建議：
+1. 每組數據適合用什麼類型的圖表？
+2. 圖表的標題建議
+3. 需要標註的重點
+4. 配色建議</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 9 總結</h2>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>整理雜亂數據成表格</li>
+                        <li>趨勢分析與預測</li>
+                        <li>商業指標計算</li>
+                        <li>問卷數據分析</li>
+                        <li>自動生成報告</li>
+                        <li>異常偵測</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>整理一組自己的數據請 Claude 分析</li>
+                        <li>請 Claude 幫你生成一份報告</li>
+                        <li>用 Claude 計算一些商業指標</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 10 - 進階技巧與最佳實踐
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>

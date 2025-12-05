@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 7 - 寫作創作實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #DB2777 0%, #EC4899 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; } .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #DB2777; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #BE185D; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #DB2777; padding-bottom: 10px; }
+        h3 { color: #DB2777; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #DB2777, #EC4899); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #FCE7F3; border-color: #DB2777; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #EC4899; font-weight: bold; margin-bottom: 10px; display: block; }
+        .output-box { background: #fdf4ff; border: 2px solid #DB2777; padding: 20px; border-radius: 12px; margin: 15px 0; font-size: 16px; line-height: 1.8; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #FCE7F3; padding: 20px; border-radius: 15px; border: 2px solid #DB2777; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #EC4899; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 7 - 寫作創作實作</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">✍️</div>
+            <h1>寫作創作實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 7：讓 Claude 成為你的寫作夥伴</p>
+            <div style="margin-top: 30px;">
+                <span class="highlight">文章撰寫</span>
+                <span class="highlight">潤稿修改</span>
+                <span class="highlight">文案創作</span>
+                <span class="highlight">多種風格</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 實作 1：部落格文章</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請幫我寫一篇部落格文章，主題是「遠距工作的 5 個生產力技巧」
+
+要求：
+- 字數：800-1000 字
+- 風格：輕鬆但專業
+- 結構：引言 → 5 個技巧（每個有標題和說明）→ 結語
+- 加入一些個人經驗的口吻
+- SEO 標題建議</div>
+            <div class="box info">
+                <strong>💡 技巧：</strong>指定字數、風格、結構，文章品質更好！
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>✨ 實作 2：潤稿修改</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請幫我潤飾以下文字，保持原意但讓它更通順、更專業：
+
+「我們公司的產品很好用，功能很多，價格也不貴。很多客戶都說讚。如果你需要這種產品，可以考慮看看我們的。我們有提供試用，不滿意可以退款。」</div>
+            <div class="output-box">
+                <strong>🤖 潤稿後：</strong><br><br>
+                我們的產品整合了多元功能，以合理的價格提供卓越的使用體驗，深獲客戶好評。我們誠摯邀請您體驗我們的產品——不僅提供免費試用服務，更承諾無條件退款保證，讓您安心選購。
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📣 實作 3：行銷文案</h2>
+            <div class="demo-box"><span class="demo-label">👤 社群貼文</span>
+請幫我寫 3 個 Instagram 貼文文案，推廣我們的「線上英文課程」
+
+要求：
+- 每則 100-150 字
+- 包含 3-5 個相關 hashtag
+- 風格：活潑、年輕
+- 要有 CTA（呼籲行動）</div>
+            <div class="demo-box"><span class="demo-label">👤 電子報標題</span>
+請幫我想 5 個電子報標題，主題是「年終特賣」，要求：
+- 能引起好奇心
+- 有緊迫感
+- 不要太銷售感</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>💼 實作 4：商業文件</h2>
+            <div class="demo-box"><span class="demo-label">👤 Email 撰寫</span>
+請幫我寫一封 Email 給客戶，內容是：
+- 感謝他們過去一年的支持
+- 告知明年服務價格將調漲 10%
+- 提供早鳥優惠（12月底前續約維持原價）
+- 語氣要誠懇但專業</div>
+            <div class="demo-box"><span class="demo-label">👤 提案摘要</span>
+請幫我寫一份專案提案的執行摘要（Executive Summary），內容如下：
+- 專案：公司官網改版
+- 預算：50 萬
+- 時程：3 個月
+- 主要效益：提升轉換率、改善使用體驗
+- 字數限制：200 字內</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎨 實作 5：風格轉換</h2>
+            <p>同樣內容，不同風格！</p>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請將以下產品說明改寫成 3 種不同風格：
+
+原文：「這是一款藍牙耳機，續航 20 小時，具備主動降噪功能。」
+
+請分別改寫成：
+1. 年輕活潑風（給 Z 世代）
+2. 專業科技風（給科技愛好者）
+3. 溫馨感性風（給注重生活品質的人）</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📖 實作 6：創意寫作</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>🎭 故事創作</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+請用「咖啡店、下雨天、一封信」
+這三個元素，寫一個 300 字的短篇故事</div>
+                </div>
+                <div class="concept-card">
+                    <h3>🎵 歌詞創作</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+請寫一首關於「夢想」的歌詞
+風格：抒情流行
+結構：主歌-副歌-主歌-副歌-橋段-副歌</div>
+                </div>
+                <div class="concept-card">
+                    <h3>📜 詩詞創作</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+請寫一首七言絕句
+主題：秋天的台北</div>
+                </div>
+                <div class="concept-card">
+                    <h3>😂 幽默文案</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+請用幽默的方式描述「週一上班」
+的心情，寫成 5 則推特風格短文</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📋 實作 7：大綱生成</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+我要寫一篇關於「AI 對職場的影響」的長文（3000字），請先幫我規劃大綱：
+
+要求：
+- 分成 5-7 個主要章節
+- 每個章節列出 3-4 個子重點
+- 標註每個章節建議字數
+- 給我每個章節的寫作方向建議</div>
+            <div class="box success">
+                <strong>💡 技巧：</strong>長文先請 Claude 規劃大綱，再逐章節撰寫，效果更好！
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔧 實作 8：改善建議</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請評估以下文章，給我具體的改善建議：
+
+[貼上你的文章]
+
+請從以下面向給建議：
+1. 結構是否清楚？
+2. 邏輯是否通順？
+3. 用字是否恰當？
+4. 有哪些句子可以更精簡？
+5. 開頭和結尾是否吸引人？
+6. 整體評分（1-10）</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 7 總結</h2>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>撰寫部落格文章</li>
+                        <li>潤稿和修改文字</li>
+                        <li>創作行銷文案</li>
+                        <li>撰寫商業文件</li>
+                        <li>風格轉換</li>
+                        <li>創意寫作</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>請 Claude 幫你潤飾一篇文章</li>
+                        <li>用不同風格改寫同一段文字</li>
+                        <li>請 Claude 寫一篇部落格文章</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 8 - 翻譯與語言實作
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>

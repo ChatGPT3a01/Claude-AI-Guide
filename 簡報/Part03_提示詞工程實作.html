@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 3 - 提示詞工程實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-buttons { display: flex; gap: 12px; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; }
+        .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #7C3AED; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #6D28D9; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #7C3AED; padding-bottom: 10px; }
+        h3 { color: #7C3AED; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #7C3AED, #8B5CF6); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #EDE9FE; border-color: #7C3AED; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .warning { background: #FEE2E2; border-color: #EF4444; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #8B5CF6; font-weight: bold; margin-bottom: 10px; display: block; }
+        .response-box { background: #0d3d0d; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-size: 15px; }
+        .response-label { color: #10B981; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #EDE9FE; padding: 20px; border-radius: 15px; border: 2px solid #7C3AED; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .template-box { background: #F5F3FF; border: 2px dashed #7C3AED; padding: 20px; border-radius: 12px; margin: 15px 0; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #8B5CF6; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 3 - 提示詞工程實作</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <!-- Slide 1: 封面 -->
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">🎨</div>
+            <h1>提示詞工程實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 3：掌握 Prompt Engineering，讓 AI 更懂你</p>
+            <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <span class="highlight">角色設定</span>
+                <span class="highlight">任務描述</span>
+                <span class="highlight">輸出控制</span>
+                <span class="highlight">進階模板</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: 什麼是提示詞工程 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎯 什麼是提示詞工程？</h2>
+            <p><span class="highlight">Prompt Engineering</span> = 設計好的提示詞，讓 AI 給出更好的回答</p>
+
+            <div class="two-col" style="margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>🔑 核心三要素</h3>
+                    <ul>
+                        <li><strong>角色 (Role)</strong>：讓 Claude 扮演特定角色</li>
+                        <li><strong>任務 (Task)</strong>：清楚說明要做什麼</li>
+                        <li><strong>格式 (Format)</strong>：指定輸出格式</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>✨ 為什麼重要？</h3>
+                    <ul>
+                        <li>同樣的問題，不同問法差很多</li>
+                        <li>好的提示詞 = 更準確的答案</li>
+                        <li>省時省力，一次到位</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: 角色設定實作 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎭 實作：角色設定</h2>
+            <p>讓 Claude 扮演專家，獲得專業回答！</p>
+
+            <h3>練習 1：行銷專家</h3>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+你是一位資深的數位行銷專家，有 10 年的 Facebook 廣告投放經驗。
+
+請幫我分析這個廣告文案有什麼問題，並提供改善建議：
+「我們的產品很好，快來買！限時特價中！」</div>
+
+            <h3>練習 2：面試官</h3>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+你是一位 Google 的資深工程師面試官。
+
+請針對「前端工程師」職位，給我 5 個常見的技術面試題目，並附上評分重點。</div>
+
+            <div class="box success">
+                <strong>💡 技巧：</strong>角色越具體，回答越專業！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: 輸出格式控制 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📋 實作：輸出格式控制</h2>
+
+            <h3>指定表格輸出</h3>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請比較 React、Vue、Angular 三個前端框架。
+
+輸出格式要求：
+- 使用 Markdown 表格
+- 欄位：框架名稱、學習曲線、生態系、適合專案類型、優點、缺點</div>
+
+            <h3>指定 JSON 輸出</h3>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請生成 3 筆假的使用者資料。
+
+輸出格式：JSON 陣列
+每筆資料包含：name, email, age, city</div>
+
+            <div class="response-box"><span class="response-label">🤖 Claude 回覆</span>
+```json
+[
+  {"name": "王小明", "email": "ming@example.com", "age": 28, "city": "台北"},
+  {"name": "李美玲", "email": "meiling@example.com", "age": 34, "city": "高雄"},
+  {"name": "張大華", "email": "dahua@example.com", "age": 42, "city": "台中"}
+]
+```</div>
+        </div>
+    </div>
+
+    <!-- Slide 5: 進階模板 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 進階提示詞模板</h2>
+
+            <div class="template-box">
+                <h3>萬用模板結構</h3>
+                <pre style="background: transparent; margin: 0;">
+【角色設定】
+你是 [專業身份]，有 [經驗描述]。
+
+【背景資訊】
+[提供相關背景]
+
+【任務描述】
+請幫我 [具體任務]
+
+【輸出要求】
+- 格式：[表格/列點/段落/JSON]
+- 長度：[字數/項目數]
+- 風格：[專業/口語/學術]
+
+【範例】（可選）
+[提供範例讓 Claude 參考]
+                </pre>
+            </div>
+
+            <div class="box info">
+                <strong>💡 不需要每次都用完整模板，</strong>根據需求選擇需要的部分即可！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Few-shot 學習 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎯 實作：Few-shot 學習（提供範例）</h2>
+            <p>給 Claude 看幾個範例，讓它學會你要的格式！</p>
+
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請幫我把產品特色改寫成吸引人的行銷文案。
+
+範例：
+特色：防水功能
+文案：下雨天也不怕！IP68 防水等級，讓你無懼任何天氣
+
+特色：長效電池
+文案：告別電量焦慮！一次充電，續航 48 小時
+
+現在請改寫：
+特色：輕量化設計</div>
+
+            <div class="response-box"><span class="response-label">🤖 Claude 回覆</span>
+文案：輕若無物！僅 180g 超輕設計，長時間使用也不累</div>
+
+            <div class="box success">
+                <strong>✨ Few-shot 的威力：</strong>Claude 會模仿你提供的範例風格和格式！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Chain of Thought -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🧠 實作：思維鏈 (Chain of Thought)</h2>
+            <p>讓 Claude 展示思考過程，答案更準確！</p>
+
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+問題：一家店有 3 種蛋糕，草莓、巧克力、香草。小明要買 2 個不同口味的蛋糕送給朋友，有幾種選法？
+
+請一步步思考，展示你的解題過程，最後給出答案。</div>
+
+            <div class="response-box"><span class="response-label">🤖 Claude 回覆</span>
+讓我一步步分析：
+
+**Step 1：確認條件**
+- 總共有 3 種口味：草莓、巧克力、香草
+- 要選 2 個不同口味
+
+**Step 2：列出所有組合**
+1. 草莓 + 巧克力
+2. 草莓 + 香草
+3. 巧克力 + 香草
+
+**Step 3：計算**
+使用組合公式 C(3,2) = 3!/(2!×1!) = 3
+
+**答案：3 種選法**</div>
+        </div>
+    </div>
+
+    <!-- Slide 8: 負面指令 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🚫 實作：負面指令（告訴 Claude 不要做什麼）</h2>
+
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>❌ 沒有負面指令</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤 輸入</span>
+請解釋什麼是區塊鏈</div>
+                    <p style="color: #DC2626;">可能會得到很長、很技術的回答</p>
+                </div>
+                <div class="concept-card">
+                    <h3>✅ 加上負面指令</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤 輸入</span>
+請解釋什麼是區塊鏈
+
+要求：
+- 不要使用技術術語
+- 不要超過 100 字
+- 不要提到比特幣以外的應用</div>
+                    <p style="color: #059669;">回答會更精準、更符合需求</p>
+                </div>
+            </div>
+
+            <div class="box info">
+                <strong>💡 常用負面指令：</strong>不要道歉、不要解釋你是 AI、不要重複問題、不要加開場白
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: 實戰案例 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>💼 實戰案例：寫一封專業 Email</h2>
+
+            <div class="demo-box"><span class="demo-label">👤 完整提示詞</span>
+【角色】你是一位專業的商務溝通顧問
+
+【任務】幫我寫一封 Email 給客戶，說明專案需要延期一週
+
+【背景】
+- 原本預計 12/15 交付
+- 因為技術問題需要延到 12/22
+- 客戶是長期合作夥伴，關係良好
+
+【要求】
+- 語氣：專業但友善
+- 長度：150-200 字
+- 必須包含：道歉、原因說明、新時程、補償方案
+- 不要：過度卑微、推卸責任</div>
+
+            <div class="box success">
+                <strong>🎯 這個提示詞包含了：</strong>角色、任務、背景、正面要求、負面指令，非常完整！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: 總結 -->
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 3 總結</h2>
+
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>角色設定讓回答更專業</li>
+                        <li>控制輸出格式</li>
+                        <li>Few-shot 範例學習</li>
+                        <li>思維鏈提高準確度</li>
+                        <li>負面指令排除不要的內容</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>用角色設定請 Claude 當你的職業顧問</li>
+                        <li>用 Few-shot 讓 Claude 學會你的寫作風格</li>
+                        <li>用完整模板寫一個複雜的提示詞</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 4 - 文件分析實作
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>

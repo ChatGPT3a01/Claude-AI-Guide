@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 5 - 圖片分析實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-buttons { display: flex; gap: 12px; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; } .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #DC2626; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #B91C1C; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #DC2626; padding-bottom: 10px; }
+        h3 { color: #DC2626; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #DC2626, #EF4444); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #FEE2E2; border-color: #DC2626; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .warning { background: #FEF3C7; border-color: #F59E0B; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #EF4444; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #FEE2E2; padding: 20px; border-radius: 15px; border: 2px solid #DC2626; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .step-box { background: linear-gradient(135deg, #DC2626, #EF4444); color: white; padding: 15px 25px; border-radius: 12px; margin: 15px 0; font-size: 18px; font-weight: bold; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #EF4444; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 5 - 圖片分析實作</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">🖼️</div>
+            <h1>圖片分析實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 5：Claude 的視覺能力，看圖說故事</p>
+            <div style="margin-top: 30px;">
+                <span class="highlight">圖片描述</span>
+                <span class="highlight">文字辨識</span>
+                <span class="highlight">圖表分析</span>
+                <span class="highlight">設計評估</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📸 Claude 看圖能力</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>✅ Claude 能做的</h3>
+                    <ul>
+                        <li>描述圖片內容</li>
+                        <li>辨識圖中文字 (OCR)</li>
+                        <li>分析圖表數據</li>
+                        <li>評估設計稿</li>
+                        <li>解釋流程圖</li>
+                        <li>辨識物品/場景</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>⚠️ 限制</h3>
+                    <ul>
+                        <li>無法辨識人臉身份</li>
+                        <li>模糊圖片效果差</li>
+                        <li>不保證 100% 準確</li>
+                        <li>無法生成圖片</li>
+                        <li>無法編輯圖片</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box info">
+                <strong>支援格式：</strong>JPG、PNG、GIF、WebP（單檔最大約 20MB）
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 實作 1：圖片描述</h2>
+            <div class="step-box">上傳任意圖片後</div>
+            <div class="demo-box"><span class="demo-label">👤 基本描述</span>
+請描述這張圖片的內容</div>
+            <div class="demo-box"><span class="demo-label">👤 詳細描述</span>
+請詳細描述這張圖片，包含：
+1. 主要物體/人物
+2. 場景/環境
+3. 色調/氛圍
+4. 特別值得注意的細節</div>
+            <div class="demo-box"><span class="demo-label">👤 特定角度描述</span>
+如果這張圖片要用在 Instagram 貼文，請幫我寫一段吸引人的描述文字</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔤 實作 2：文字辨識 (OCR)</h2>
+            <p>從圖片中提取文字！</p>
+            <div class="demo-box"><span class="demo-label">👤 上傳名片照片</span>
+請辨識這張名片上的所有文字，並整理成：
+- 姓名：
+- 職稱：
+- 公司：
+- 電話：
+- Email：
+- 地址：</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳手寫筆記</span>
+請辨識這張手寫筆記的內容，整理成打字版本</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳菜單照片</span>
+請從這張菜單圖片中，列出所有餐點名稱和價格</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📊 實作 3：圖表分析</h2>
+            <div class="demo-box"><span class="demo-label">👤 上傳長條圖/折線圖</span>
+請分析這張圖表：
+1. 圖表顯示什麼數據？
+2. 主要趨勢是什麼？
+3. 最高點和最低點分別是？
+4. 有什麼值得注意的發現？</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳圓餅圖</span>
+請分析這張圓餅圖，告訴我各個類別的佔比，並說明哪個類別佔最大宗</div>
+            <div class="box success">
+                <strong>💡 技巧：</strong>圖表越清晰、數字越大，辨識效果越好
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🎨 實作 4：設計評估</h2>
+            <div class="demo-box"><span class="demo-label">👤 上傳 UI 設計稿</span>
+請評估這個 App 介面設計：
+1. 視覺層次是否清楚？
+2. 色彩搭配如何？
+3. 使用者體驗有什麼問題？
+4. 有哪些可以改進的地方？
+5. 和主流 App 設計比較如何？</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳簡報設計</span>
+這是我的簡報封面設計，請給我專業的設計建議：
+- 排版是否平衡？
+- 字體選擇適當嗎？
+- 顏色搭配如何？
+- 整體專業度評分（1-10）</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🏠 實作 5：生活應用</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>📸 美食照片</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+這道菜看起來是什麼？
+估計熱量大約多少？
+主要營養成分有哪些？</div>
+                </div>
+                <div class="concept-card">
+                    <h3>🛍️ 商品照片</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+這個商品是什麼？
+網路上大概賣多少錢？
+有什麼類似的替代品？</div>
+                </div>
+                <div class="concept-card">
+                    <h3>🌿 植物照片</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+這是什麼植物？
+需要怎麼照顧？
+有沒有毒性？</div>
+                </div>
+                <div class="concept-card">
+                    <h3>🐾 寵物照片</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+這是什麼品種的狗？
+這個品種有什麼特性？
+飼養需要注意什麼？</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>💼 實作 6：工作應用</h2>
+            <div class="demo-box"><span class="demo-label">👤 上傳錯誤截圖</span>
+這是我程式出現的錯誤畫面，請幫我：
+1. 解釋這個錯誤是什麼意思
+2. 可能的原因有哪些
+3. 如何解決這個問題</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳流程圖</span>
+請解釋這張流程圖的運作邏輯，用文字描述每個步驟</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳白板照片</span>
+這是會議白板的照片，請幫我整理上面的內容成條列式筆記</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔍 實作 7：多圖比較</h2>
+            <div class="demo-box"><span class="demo-label">👤 上傳兩張商品圖</span>
+請比較這兩個商品的差異，從外觀、功能、適用場景來分析，告訴我哪個比較適合日常使用</div>
+            <div class="demo-box"><span class="demo-label">👤 上傳修圖前後</span>
+這是同一張照片修圖前後的對比，請分析：
+1. 做了哪些調整？
+2. 調色風格是什麼？
+3. 整體效果如何？</div>
+            <div class="box info">
+                <strong>💡 一次最多可以上傳 5 張圖片進行比較</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 5 總結</h2>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>讓 Claude 描述圖片</li>
+                        <li>從圖片辨識文字</li>
+                        <li>分析圖表數據</li>
+                        <li>評估設計稿</li>
+                        <li>各種生活/工作應用</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>上傳一張照片請 Claude 描述</li>
+                        <li>拍一張名片讓 Claude 辨識</li>
+                        <li>截圖一個錯誤訊息請 Claude 解釋</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 6 - 程式碼撰寫實作
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>
