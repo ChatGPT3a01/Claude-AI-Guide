@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 8 - 翻譯與語言實作</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #65A30D 0%, #84CC16 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; } .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #65A30D; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #4D7C0F; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #65A30D; padding-bottom: 10px; }
+        h3 { color: #65A30D; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #65A30D, #84CC16); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #ECFCCB; border-color: #65A30D; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #84CC16; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #ECFCCB; padding: 20px; border-radius: 15px; border: 2px solid #65A30D; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .lang-flag { font-size: 30px; margin: 5px; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #84CC16; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 8 - 翻譯與語言實作</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">🌍</div>
+            <h1>翻譯與語言實作</h1>
+            <p style="font-size: 24px; color: #666;">Part 8：Claude 的多語言能力</p>
+            <div style="margin-top: 20px;">
+                <span class="lang-flag">🇹🇼</span>
+                <span class="lang-flag">🇺🇸</span>
+                <span class="lang-flag">🇯🇵</span>
+                <span class="lang-flag">🇰🇷</span>
+                <span class="lang-flag">🇫🇷</span>
+                <span class="lang-flag">🇩🇪</span>
+                <span class="lang-flag">🇪🇸</span>
+            </div>
+            <div style="margin-top: 20px;">
+                <span class="highlight">精準翻譯</span>
+                <span class="highlight">語法檢查</span>
+                <span class="highlight">在地化</span>
+                <span class="highlight">語言學習</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔤 實作 1：基本翻譯</h2>
+            <div class="demo-box"><span class="demo-label">👤 中翻英</span>
+請將以下中文翻譯成英文：
+
+「我們公司致力於提供創新的數位解決方案，協助企業進行數位轉型。」</div>
+            <div class="demo-box"><span class="demo-label">👤 英翻中（指定風格）</span>
+請將以下英文翻譯成繁體中文，要求：
+- 使用台灣用語（不要用大陸用語）
+- 保持專業但易懂的風格
+
+"Our cutting-edge AI solution leverages machine learning algorithms to optimize your business processes."</div>
+            <div class="box info">
+                <strong>💡 台灣用語提醒：</strong>軟體（不是軟件）、記憶體（不是內存）、硬碟（不是硬盤）
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 實作 2：專業文件翻譯</h2>
+            <div class="demo-box"><span class="demo-label">👤 法律文件</span>
+請翻譯以下法律條款成中文，保持法律文件的嚴謹用語：
+
+"The Licensee agrees to indemnify and hold harmless the Licensor from any claims arising from the use of the Software."</div>
+            <div class="demo-box"><span class="demo-label">👤 技術文件</span>
+請翻譯以下技術文件，專業術語請保留英文並加上中文說明：
+
+"The API endpoint supports RESTful architecture with OAuth 2.0 authentication. Rate limiting is set to 100 requests per minute."</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🌏 實作 3：在地化翻譯</h2>
+            <div class="demo-box"><span class="demo-label">👤 文化調整</span>
+請將以下美國行銷文案翻譯成適合台灣市場的版本：
+
+"Get ready for Black Friday! Save up to 50% on everything. Use code THANKS2024 at checkout!"
+
+要求：
+1. 調整文化元素（Black Friday 在台灣不常見）
+2. 保持促銷的吸引力
+3. 使用台灣消費者習慣的用語</div>
+            <div class="box success">
+                <strong>🤖 在地化重點：</strong>節日調整、幣值轉換、習慣用語、文化敏感度
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>✅ 實作 4：語法檢查</h2>
+            <div class="demo-box"><span class="demo-label">👤 英文語法檢查</span>
+請檢查以下英文句子的文法錯誤，並說明錯在哪裡：
+
+1. "He don't know how to swim."
+2. "I have went to Japan last year."
+3. "She is more smarter than me."
+4. "The informations is very useful."</div>
+            <div class="demo-box"><span class="demo-label">👤 中文語法檢查</span>
+請檢查以下中文句子是否通順，有問題請修正：
+
+「關於這件事情，我認為我們應該要好好的來討論一下比較好。」</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📚 實作 5：語言學習</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>🇯🇵 學日文</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+請教我以下日文的用法：
+「すみません」vs「ごめんなさい」
+
+包含：
+- 意思差別
+- 使用場合
+- 例句（附中文翻譯和羅馬拼音）</div>
+                </div>
+                <div class="concept-card">
+                    <h3>🇺🇸 學英文</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+請解釋 "affect" 和 "effect" 的差別：
+- 詞性是什麼？
+- 各自的意思
+- 造句範例
+- 如何記住差別</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>💬 實作 6：口語轉換</h2>
+            <div class="demo-box"><span class="demo-label">👤 正式 → 口語</span>
+請將以下正式書面用語，改寫成日常口語：
+
+「本公司誠摯地邀請您參與本次產品發表會議。」</div>
+            <div class="demo-box"><span class="demo-label">👤 口語 → 正式</span>
+請將以下口語，改寫成正式商業書信用語：
+
+「欸，那個專案的事，老闆說要改一下，你可以弄一下嗎？越快越好喔！」</div>
+            <div class="demo-box"><span class="demo-label">👤 年代風格</span>
+請用以下不同年代的風格，表達「這個東西很棒」：
+1. 1990年代用語
+2. 2010年代用語
+3. 2024年 Z世代用語</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔄 實作 7：多語言同時翻譯</h2>
+            <div class="demo-box"><span class="demo-label">👤 一次翻譯多語言</span>
+請將以下句子翻譯成 5 種語言（英、日、韓、法、西班牙文）：
+
+「歡迎光臨，請問需要什麼協助？」
+
+請用表格呈現：
+| 語言 | 翻譯 | 發音提示 |</div>
+            <div class="box info">
+                <strong>💡 用途：</strong>製作多語言招牌、國際客服腳本、旅遊手冊
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📖 實作 8：文章翻譯品質比較</h2>
+            <div class="demo-box"><span class="demo-label">👤 你的輸入</span>
+請翻譯以下段落成中文，並提供兩個版本：
+
+"The early bird catches the worm, but the second mouse gets the cheese."
+
+版本 1：直譯版（字面翻譯）
+版本 2：意譯版（翻譯意思，保留趣味）
+
+並說明兩個版本各自適合什麼情境使用。</div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 8 總結</h2>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>基本翻譯與風格指定</li>
+                        <li>專業文件翻譯</li>
+                        <li>在地化翻譯</li>
+                        <li>語法檢查</li>
+                        <li>語言學習應用</li>
+                        <li>口語/正式語轉換</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>翻譯一篇英文文章成中文</li>
+                        <li>請 Claude 檢查你的英文作文</li>
+                        <li>學一個新的外語單字用法</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元：</strong>Part 9 - 數據分析實作
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>

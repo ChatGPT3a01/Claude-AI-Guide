@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 1 - 認識 Claude 與帳號設定</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .nav-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 10000;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-buttons { display: flex; gap: 12px; }
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.25);
+            color: white;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 9000;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-arrow:hover { background: rgba(255,255,255,0.5); transform: translateY(-50%) scale(1.1); }
+        .prev-arrow { left: 30px; }
+        .next-arrow { right: 30px; }
+        .slide {
+            position: absolute;
+            top: 60px; left: 0;
+            width: 100%;
+            height: calc(100vh - 60px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 1200px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        h1 { color: #D97706; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #92400E; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #D97706; padding-bottom: 10px; }
+        h3 { color: #D97706; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #D97706, #F59E0B); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #FEF3C7; border-color: #D97706; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .warning { background: #FEE2E2; border-color: #EF4444; }
+        .step-box {
+            background: linear-gradient(135deg, #D97706, #F59E0B);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .demo-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 16px;
+            white-space: pre-wrap;
+        }
+        .demo-label { color: #F59E0B; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .concept-card { background: #FEF3C7; padding: 20px; border-radius: 15px; border: 2px solid #D97706; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .indicators {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 4000;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+        }
+        .dot {
+            width: 12px; height: 12px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .dot.active { background: #F59E0B; transform: scale(1.3); }
+        .compare-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .compare-table th, .compare-table td { padding: 15px; text-align: left; border: 1px solid #ddd; }
+        .compare-table th { background: #D97706; color: white; }
+        .compare-table tr:nth-child(even) { background: #FEF3C7; }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 1 - 認識 Claude 與帳號設定</div>
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button>
+        </div>
+    </div>
+
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <!-- Slide 1: 封面 -->
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">🤖</div>
+            <h1>認識 Claude 與帳號設定</h1>
+            <p style="font-size: 24px; color: #666; margin-top: 20px;">
+                Part 1：從零開始，3 分鐘完成設定
+            </p>
+            <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <span class="highlight">註冊帳號</span>
+                <span class="highlight">介面認識</span>
+                <span class="highlight">方案比較</span>
+                <span class="highlight">第一次對話</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: 什麼是 Claude -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🤖 什麼是 Claude？</h2>
+            <div class="two-col">
+                <div>
+                    <p>Claude 是由 <span class="highlight">Anthropic</span> 公司開發的 AI 助手。</p>
+                    <h3>Claude 的特色：</h3>
+                    <ul>
+                        <li>🧠 <strong>超長記憶</strong>：可處理超過 20 萬字的內容</li>
+                        <li>📝 <strong>寫作能力強</strong>：文章品質高、邏輯清晰</li>
+                        <li>💻 <strong>程式碼專家</strong>：支援各種程式語言</li>
+                        <li>🖼️ <strong>圖片分析</strong>：能看懂圖片內容</li>
+                        <li>📄 <strong>文件處理</strong>：可上傳 PDF、文件分析</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>🏢 關於 Anthropic</h3>
+                    <p>由前 OpenAI 成員於 2021 年創立</p>
+                    <p>專注於 AI 安全研究</p>
+                    <p>總部位於舊金山</p>
+                    <div class="box info" style="margin-top: 15px;">
+                        <strong>最新模型：</strong>Claude 3.5 Sonnet、Claude 3 Opus
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: 實作 - 註冊帳號 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 實作：註冊 Claude 帳號</h2>
+            <div class="step-box">Step 1：前往 Claude 官網</div>
+            <div class="demo-box">
+                <span class="demo-label">📍 網址</span>
+https://claude.ai
+            </div>
+
+            <div class="step-box">Step 2：點擊「Get started」或「Try Claude」</div>
+            <div class="box info">
+                <strong>💡 提示：</strong>可以用 Google 帳號或 Email 註冊
+            </div>
+
+            <div class="step-box">Step 3：驗證 Email</div>
+            <p>輸入 Email 後會收到驗證碼，填入即可完成註冊。</p>
+
+            <div class="box success">
+                <strong>✅ 完成！</strong>現在你已經可以開始使用 Claude 了！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: 方案比較 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>💰 Claude 方案比較</h2>
+            <table class="compare-table">
+                <tr>
+                    <th>功能</th>
+                    <th>Free 免費版</th>
+                    <th>Pro 專業版 ($20/月)</th>
+                </tr>
+                <tr>
+                    <td>每日訊息數</td>
+                    <td>有限制（約 10-30 則）</td>
+                    <td>5 倍用量</td>
+                </tr>
+                <tr>
+                    <td>Claude 3.5 Sonnet</td>
+                    <td>✅ 可用</td>
+                    <td>✅ 優先使用</td>
+                </tr>
+                <tr>
+                    <td>Claude 3 Opus</td>
+                    <td>❌ 不可用</td>
+                    <td>✅ 可用</td>
+                </tr>
+                <tr>
+                    <td>Projects 專案功能</td>
+                    <td>✅ 可用</td>
+                    <td>✅ 可用</td>
+                </tr>
+                <tr>
+                    <td>上傳檔案</td>
+                    <td>✅ 可用</td>
+                    <td>✅ 可用</td>
+                </tr>
+                <tr>
+                    <td>優先使用權</td>
+                    <td>❌</td>
+                    <td>✅ 尖峰時段優先</td>
+                </tr>
+            </table>
+            <div class="box info">
+                <strong>💡 建議：</strong>先用免費版體驗，有需要再升級 Pro！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: 介面導覽 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🖥️ Claude 介面導覽</h2>
+            <div class="two-col">
+                <div>
+                    <h3>左側邊欄</h3>
+                    <ul>
+                        <li>📝 <strong>New chat</strong>：開始新對話</li>
+                        <li>📁 <strong>Projects</strong>：專案管理</li>
+                        <li>⭐ <strong>Starred</strong>：收藏的對話</li>
+                        <li>🕐 <strong>Recent</strong>：最近對話</li>
+                    </ul>
+
+                    <h3 style="margin-top: 25px;">主要區域</h3>
+                    <ul>
+                        <li>💬 對話顯示區</li>
+                        <li>📎 檔案上傳按鈕</li>
+                        <li>✏️ 輸入框</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>⚙️ 右上角設定</h3>
+                    <ul>
+                        <li>選擇模型版本</li>
+                        <li>帳號設定</li>
+                        <li>升級方案</li>
+                    </ul>
+                    <div class="box success" style="margin-top: 20px;">
+                        <strong>快捷鍵：</strong><br>
+                        Ctrl + K：快速搜尋<br>
+                        Ctrl + Shift + O：開新對話
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: 實作 - 第一次對話 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>💬 實作：第一次對話</h2>
+            <p>讓我們來試試第一次和 Claude 對話！</p>
+
+            <div class="step-box">練習 1：簡單打招呼</div>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+你好，請用一句話介紹你自己
+            </div>
+            <div class="demo-box" style="background: #0d3d0d;">
+                <span class="demo-label" style="color: #10B981;">🤖 Claude 回覆範例</span>
+我是 Claude，由 Anthropic 開發的 AI 助手，專門協助回答問題、撰寫內容和解決各種任務。
+            </div>
+
+            <div class="step-box">練習 2：請 Claude 做簡單任務</div>
+            <div class="demo-box">
+                <span class="demo-label">👤 你的輸入</span>
+請幫我列出 5 個提升工作效率的方法
+            </div>
+            <div class="box success">
+                <strong>🎉 恭喜！</strong>你已經學會和 Claude 對話了！
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: 模型選擇 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>🧠 Claude 模型選擇</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>Claude 3.5 Sonnet ⭐ 推薦</h3>
+                    <ul>
+                        <li>速度快、反應靈敏</li>
+                        <li>日常對話首選</li>
+                        <li>程式碼能力強</li>
+                        <li>免費版可用</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: #059669;"><strong>適合：</strong>日常使用、程式開發</p>
+                </div>
+                <div class="concept-card">
+                    <h3>Claude 3 Opus 💎</h3>
+                    <ul>
+                        <li>最強推理能力</li>
+                        <li>複雜問題分析</li>
+                        <li>深度創作</li>
+                        <li>需要 Pro 版</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: #7C3AED;"><strong>適合：</strong>深度分析、複雜任務</p>
+                </div>
+            </div>
+            <div class="box info" style="margin-top: 25px;">
+                <strong>💡 如何切換：</strong>在對話框右上角可以選擇要使用的模型
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: 實作 - 上傳檔案 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>📎 實作：上傳第一個檔案</h2>
+
+            <div class="step-box">Step 1：點擊輸入框旁的 📎 圖示</div>
+            <p>或直接將檔案拖曳到對話框中</p>
+
+            <div class="step-box">Step 2：選擇檔案</div>
+            <p>支援的檔案類型：</p>
+            <ul>
+                <li>📄 PDF 文件</li>
+                <li>🖼️ 圖片（JPG、PNG、GIF、WebP）</li>
+                <li>📝 文字檔（TXT、CSV）</li>
+                <li>📊 Office 文件（有限支援）</li>
+            </ul>
+
+            <div class="step-box">Step 3：輸入指令</div>
+            <div class="demo-box">
+                <span class="demo-label">👤 範例指令</span>
+請幫我摘要這份文件的重點
+            </div>
+
+            <div class="box warning">
+                <strong>⚠️ 注意：</strong>單檔上限約 10MB，一次最多上傳 5 個檔案
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: 常見問題 -->
+    <div class="slide">
+        <div class="content-card">
+            <h2>❓ 常見問題 FAQ</h2>
+
+            <h3>Q：免費版用完額度怎麼辦？</h3>
+            <div class="box info">
+                <strong>A：</strong>等待幾小時後額度會恢復，或升級 Pro 版獲得更多用量。
+            </div>
+
+            <h3>Q：Claude 會記住之前的對話嗎？</h3>
+            <div class="box info">
+                <strong>A：</strong>在同一個對話串中會記住。但新開對話就是全新開始。
+            </div>
+
+            <h3>Q：我的對話資料安全嗎？</h3>
+            <div class="box info">
+                <strong>A：</strong>Anthropic 重視隱私，對話不會用於訓練。可在設定中關閉資料收集。
+            </div>
+
+            <h3>Q：Claude 可以上網搜尋嗎？</h3>
+            <div class="box info">
+                <strong>A：</strong>不行，Claude 沒有即時上網能力。知識有截止日期。
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: 本單元總結 -->
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎓</div>
+            <h2>Part 1 總結</h2>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>✅ 你學會了</h3>
+                    <ul>
+                        <li>什麼是 Claude</li>
+                        <li>如何註冊帳號</li>
+                        <li>介面基本操作</li>
+                        <li>進行第一次對話</li>
+                        <li>上傳檔案</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>📝 回家作業</h3>
+                    <ul>
+                        <li>註冊一個 Claude 帳號</li>
+                        <li>和 Claude 聊 3 個話題</li>
+                        <li>上傳一份文件試試</li>
+                        <li>探索介面其他功能</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>下一單元預告：</strong>Part 2 - 基本對話技巧實作，學會如何問出好問題！
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function createIndicators() {
+            const container = document.querySelector('.indicators');
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === 0 ? ' active' : '');
+                dot.onclick = () => goToSlide(i);
+                container.appendChild(dot);
+            }
+        }
+
+        function updateSlide() {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === currentSlide);
+            });
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateSlide();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateSlide();
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            updateSlide();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'f') toggleFullscreen();
+        });
+
+        createIndicators();
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude AI 助手完全指南 - 教學簡報</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #D97706 0%, #F59E0B 50%, #FBBF24 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+            animation: fadeInDown 1s ease;
+        }
+        .header h1 {
+            font-size: 52px;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 800;
+        }
+        .header p {
+            font-size: 26px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        .header .course-info {
+            margin-top: 25px;
+            font-size: 18px;
+            opacity: 0.85;
+            line-height: 1.8;
+        }
+        .main-section {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 45px;
+            margin-bottom: 50px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 4px solid #D97706;
+        }
+        .section-icon { font-size: 48px; }
+        .section-title { font-size: 38px; font-weight: 700; color: #D97706; }
+        .section-subtitle { font-size: 20px; color: #92400E; }
+        .section-description {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.08), rgba(251, 191, 36, 0.08));
+            padding: 20px 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #D97706;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .part-card {
+            border-radius: 18px;
+            padding: 24px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+        .part-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+        }
+        .part-card:nth-child(1) { background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%); }
+        .part-card:nth-child(2) { background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%); }
+        .part-card:nth-child(3) { background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%); }
+        .part-card:nth-child(4) { background: linear-gradient(135deg, #059669 0%, #10B981 100%); }
+        .part-card:nth-child(5) { background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%); }
+        .part-card:nth-child(6) { background: linear-gradient(135deg, #0891B2 0%, #06B6D4 100%); }
+        .part-card:nth-child(7) { background: linear-gradient(135deg, #DB2777 0%, #EC4899 100%); }
+        .part-card:nth-child(8) { background: linear-gradient(135deg, #65A30D 0%, #84CC16 100%); }
+        .part-card:nth-child(9) { background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); }
+        .part-card:nth-child(10) { background: linear-gradient(135deg, #BE185D 0%, #F472B6 100%); }
+        .part-number { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+        .part-title { font-size: 16px; line-height: 1.5; }
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 70px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 25px;
+        }
+        .footer h3 { font-size: 28px; margin-bottom: 15px; }
+        .footer-links { display: flex; justify-content: center; gap: 25px; margin-top: 25px; flex-wrap: wrap; }
+        .footer-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .footer-link:hover { background: rgba(255, 255, 255, 0.35); transform: translateY(-3px); }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Claude AI 助手完全指南</h1>
+            <p>從零開始的 Claude 實戰教學</p>
+            <div class="course-info">
+                10 個實作單元，每個都有真實操作範例<br>
+                學會用 Claude 解決各種實際問題
+            </div>
+        </div>
+
+        <div class="main-section">
+            <div class="section-header">
+                <div class="section-icon">🤖</div>
+                <div>
+                    <h2 class="section-title">課程簡報</h2>
+                    <p class="section-subtitle">實作導向 - 做中學</p>
+                </div>
+            </div>
+            <div class="section-description">
+                Claude 是 Anthropic 開發的 AI 助手，本課程將透過大量實際範例，教你如何有效運用 Claude。
+                從基本對話到進階應用，每個單元都有可以馬上練習的實作內容！
+            </div>
+            <div class="parts-grid">
+                <a href="Part01_認識Claude與帳號設定.html" class="part-card">
+                    <div class="part-number">Part 1</div>
+                    <div class="part-title">認識 Claude 與帳號設定</div>
+                </a>
+                <a href="Part02_基本對話技巧實作.html" class="part-card">
+                    <div class="part-number">Part 2</div>
+                    <div class="part-title">基本對話技巧實作</div>
+                </a>
+                <a href="Part03_提示詞工程實作.html" class="part-card">
+                    <div class="part-number">Part 3</div>
+                    <div class="part-title">提示詞工程實作</div>
+                </a>
+                <a href="Part04_文件分析實作.html" class="part-card">
+                    <div class="part-number">Part 4</div>
+                    <div class="part-title">文件分析實作</div>
+                </a>
+                <a href="Part05_圖片分析實作.html" class="part-card">
+                    <div class="part-number">Part 5</div>
+                    <div class="part-title">圖片分析實作</div>
+                </a>
+                <a href="Part06_程式碼撰寫實作.html" class="part-card">
+                    <div class="part-number">Part 6</div>
+                    <div class="part-title">程式碼撰寫實作</div>
+                </a>
+                <a href="Part07_寫作創作實作.html" class="part-card">
+                    <div class="part-number">Part 7</div>
+                    <div class="part-title">寫作創作實作</div>
+                </a>
+                <a href="Part08_翻譯與語言實作.html" class="part-card">
+                    <div class="part-number">Part 8</div>
+                    <div class="part-title">翻譯與語言實作</div>
+                </a>
+                <a href="Part09_數據分析實作.html" class="part-card">
+                    <div class="part-number">Part 9</div>
+                    <div class="part-title">數據分析實作</div>
+                </a>
+                <a href="Part10_進階技巧與最佳實踐.html" class="part-card">
+                    <div class="part-number">Part 10</div>
+                    <div class="part-title">進階技巧與最佳實踐</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h3>課程資源</h3>
+            <div class="footer-links">
+                <a href="https://claude.ai" target="_blank" class="footer-link">Claude 官網</a>
+                <a href="https://www.anthropic.com" target="_blank" class="footer-link">Anthropic</a>
+            </div>
+            <p style="margin-top: 35px; opacity: 0.85;">© 2025 自己架設 AI - 零基礎到大師 | Made with 曾慶良(阿亮老師) ❤️</p>
+        </div>
+    </div>
+</body>
+</html>

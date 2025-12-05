@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 10 - 進階技巧與最佳實踐</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft JhengHei', 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #BE185D 0%, #F472B6 100%); min-height: 100vh; overflow: hidden; }
+        .nav-bar { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 10000; }
+        .nav-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; }
+        .nav-title { font-size: 20px; font-weight: 700; color: #fff; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.25); color: white; width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); font-size: 24px; cursor: pointer; z-index: 9000; display: flex; align-items: center; justify-content: center; }
+        .prev-arrow { left: 30px; } .next-arrow { right: 30px; }
+        .slide { position: absolute; top: 60px; left: 0; width: 100%; height: calc(100vh - 60px); display: none; align-items: center; justify-content: center; padding: 40px; opacity: 0; transition: opacity 0.4s; }
+        .slide.active { display: flex; opacity: 1; }
+        .content-card { background: rgba(255, 255, 255, 0.98); border-radius: 24px; padding: 50px; max-width: 1200px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        h1 { color: #BE185D; font-size: 48px; margin-bottom: 20px; text-align: center; }
+        h2 { color: #9D174D; font-size: 32px; margin-bottom: 25px; border-bottom: 3px solid #BE185D; padding-bottom: 10px; }
+        h3 { color: #BE185D; font-size: 22px; margin: 20px 0 12px 0; }
+        p, li { font-size: 18px; line-height: 1.8; color: #444; margin-bottom: 10px; }
+        .highlight { background: linear-gradient(120deg, #BE185D, #F472B6); padding: 3px 10px; border-radius: 5px; color: white; font-weight: bold; }
+        .box { padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 5px solid; }
+        .info { background: #FCE7F3; border-color: #BE185D; }
+        .success { background: #D1FAE5; border-color: #10B981; }
+        .warning { background: #FEE2E2; border-color: #EF4444; }
+        .demo-box { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 12px; margin: 15px 0; font-family: 'Consolas', monospace; font-size: 15px; white-space: pre-wrap; }
+        .demo-label { color: #F472B6; font-weight: bold; margin-bottom: 10px; display: block; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .concept-card { background: #FCE7F3; padding: 20px; border-radius: 15px; border: 2px solid #BE185D; }
+        .tip-card { background: #FDF4FF; padding: 15px; border-radius: 10px; margin: 10px 0; border: 1px solid #BE185D; }
+        .emoji-large { font-size: 60px; margin-bottom: 15px; }
+        .center { text-align: center; }
+        .indicators { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 4000; background: rgba(0,0,0,0.3); padding: 10px 20px; border-radius: 30px; }
+        .dot { width: 12px; height: 12px; background: rgba(255,255,255,0.4); border-radius: 50%; cursor: pointer; }
+        .dot.active { background: #F472B6; transform: scale(1.3); }
+        @media (max-width: 900px) { .two-col, .three-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">← 返回首頁</a>
+        <div class="nav-title">Part 10 - 進階技巧與最佳實踐</div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="toggleFullscreen()">全螢幕</button></div>
+    </div>
+    <button class="nav-arrow prev-arrow" onclick="prevSlide()">❮</button>
+    <button class="nav-arrow next-arrow" onclick="nextSlide()">❯</button>
+
+    <div class="slide active">
+        <div class="content-card center">
+            <div class="emoji-large">🎯</div>
+            <h1>進階技巧與最佳實踐</h1>
+            <p style="font-size: 24px; color: #666;">Part 10：成為 Claude 達人的終極指南</p>
+            <div style="margin-top: 30px;">
+                <span class="highlight">效率技巧</span>
+                <span class="highlight">品質提升</span>
+                <span class="highlight">常見問題</span>
+                <span class="highlight">工作流程</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>⚡ 效率提升技巧</h2>
+            <div class="three-col">
+                <div class="tip-card">
+                    <h3>1️⃣ 使用專案功能</h3>
+                    <p>把相關對話放在同一個 Project，Claude 會記住專案脈絡</p>
+                </div>
+                <div class="tip-card">
+                    <h3>2️⃣ 建立提示詞模板</h3>
+                    <p>常用的提示詞存成範本，下次直接複製貼上</p>
+                </div>
+                <div class="tip-card">
+                    <h3>3️⃣ 善用 Artifacts</h3>
+                    <p>長內容、程式碼讓 Claude 生成到 Artifacts，方便複製</p>
+                </div>
+                <div class="tip-card">
+                    <h3>4️⃣ 分段處理長任務</h3>
+                    <p>大任務拆成小步驟，一步一步完成</p>
+                </div>
+                <div class="tip-card">
+                    <h3>5️⃣ 善用快捷鍵</h3>
+                    <p>Ctrl+K 搜尋對話、Ctrl+Shift+O 新對話</p>
+                </div>
+                <div class="tip-card">
+                    <h3>6️⃣ 收藏重要對話</h3>
+                    <p>有價值的對話加星號，方便日後查閱</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📝 提升回答品質的技巧</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>✅ 這樣問更好</h3>
+                    <div class="demo-box" style="background: #1e1e1e;"><span class="demo-label">👤</span>
+【角色】你是資深前端工程師
+【背景】我是初學者，剛學完 HTML/CSS
+【任務】請解釋 JavaScript 的 async/await
+【要求】
+- 用簡單比喻說明
+- 給 3 個由淺到深的範例
+- 說明常見錯誤</div>
+                </div>
+                <div class="concept-card">
+                    <h3>❌ 避免這樣問</h3>
+                    <div class="demo-box" style="background: #1e1e1e; opacity: 0.7;">
+解釋 async/await</div>
+                    <p style="color: #DC2626; margin-top: 10px;">太簡短，沒有背景資訊，不知道要多深入</p>
+                </div>
+            </div>
+            <div class="box info">
+                <strong>黃金公式：</strong>角色 + 背景 + 任務 + 要求 + 格式 = 優質回答
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🔄 多輪對話技巧</h2>
+            <div class="demo-box"><span class="demo-label">👤 第一輪：建立基礎</span>
+我正在寫一篇關於「AI 對教育的影響」的文章，請先給我一個大綱</div>
+            <div class="demo-box"><span class="demo-label">👤 第二輪：深入細節</span>
+大綱的第 3 點「個人化學習」可以展開說明嗎？</div>
+            <div class="demo-box"><span class="demo-label">👤 第三輪：修改調整</span>
+這段太學術了，可以用更口語的方式重寫嗎？</div>
+            <div class="demo-box"><span class="demo-label">👤 第四輪：最終確認</span>
+很好！請把所有內容整合成完整的文章</div>
+            <div class="box success">
+                <strong>💡 技巧：</strong>一步步引導，比一次問完效果更好！
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>❓ 常見問題與解決方案</h2>
+            <div class="two-col">
+                <div>
+                    <h3>Q：回答太長怎麼辦？</h3>
+                    <div class="box info">
+                        <strong>A：</strong>在提示詞加上「請簡潔回答，限制在 200 字內」或「只給重點，不要解釋」
+                    </div>
+                    <h3>Q：回答太表面怎麼辦？</h3>
+                    <div class="box info">
+                        <strong>A：</strong>追問「可以更深入說明嗎？」或一開始就說「我需要專業級的深度分析」
+                    </div>
+                </div>
+                <div>
+                    <h3>Q：Claude 說不知道怎麼辦？</h3>
+                    <div class="box info">
+                        <strong>A：</strong>換個問法、提供更多背景，或將問題拆解成更小的部分
+                    </div>
+                    <h3>Q：回答格式不對怎麼辦？</h3>
+                    <div class="box info">
+                        <strong>A：</strong>明確指定「請用表格呈現」「請用 Markdown 格式」「請用 JSON 輸出」
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🚫 Claude 的限制與解法</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>⚠️ Claude 不能做的事</h3>
+                    <ul>
+                        <li>❌ 即時上網搜尋</li>
+                        <li>❌ 存取你的檔案系統</li>
+                        <li>❌ 記住前次對話</li>
+                        <li>❌ 執行程式碼</li>
+                        <li>❌ 生成圖片</li>
+                        <li>❌ 辨識人臉身份</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>✅ 替代解法</h3>
+                    <ul>
+                        <li>→ 自己查資料後提供給 Claude</li>
+                        <li>→ 上傳檔案給 Claude</li>
+                        <li>→ 使用 Projects 功能</li>
+                        <li>→ 複製程式碼自己執行</li>
+                        <li>→ 請 Claude 描述圖片內容</li>
+                        <li>→ 描述照片請 Claude 分析</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>💼 實際工作流程範例</h2>
+            <h3>範例：用 Claude 寫一篇部落格文章</h3>
+            <div class="three-col" style="font-size: 14px;">
+                <div class="tip-card">
+                    <strong>Step 1：腦力激盪</strong>
+                    <p>「請給我 10 個關於 XX 主題的文章角度」</p>
+                </div>
+                <div class="tip-card">
+                    <strong>Step 2：選定主題</strong>
+                    <p>「我選第 3 個，請幫我規劃大綱」</p>
+                </div>
+                <div class="tip-card">
+                    <strong>Step 3：撰寫初稿</strong>
+                    <p>「請根據大綱撰寫完整文章」</p>
+                </div>
+                <div class="tip-card">
+                    <strong>Step 4：修改調整</strong>
+                    <p>「第二段太長，請精簡」</p>
+                </div>
+                <div class="tip-card">
+                    <strong>Step 5：潤飾文字</strong>
+                    <p>「請讓用字更生動活潑」</p>
+                </div>
+                <div class="tip-card">
+                    <strong>Step 6：產出配件</strong>
+                    <p>「請給我 SEO 標題和摘要」</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>🛡️ 安全與隱私提醒</h2>
+            <div class="two-col">
+                <div class="concept-card" style="background: #FEE2E2; border-color: #EF4444;">
+                    <h3>🚨 絕對不要分享</h3>
+                    <ul>
+                        <li>密碼、API Key</li>
+                        <li>信用卡號</li>
+                        <li>身分證字號</li>
+                        <li>公司機密文件</li>
+                        <li>客戶個人資料</li>
+                        <li>未公開的商業資訊</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>✅ 安全使用建議</h3>
+                    <ul>
+                        <li>敏感資料用假資料替代</li>
+                        <li>定期檢查帳號安全設定</li>
+                        <li>不要在公共電腦登入</li>
+                        <li>了解 Anthropic 的資料政策</li>
+                        <li>重要回答要人工複核</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card">
+            <h2>📚 持續學習資源</h2>
+            <div class="two-col">
+                <div class="concept-card">
+                    <h3>📖 官方資源</h3>
+                    <ul>
+                        <li><strong>Claude 官網：</strong>claude.ai</li>
+                        <li><strong>Anthropic 文件：</strong>docs.anthropic.com</li>
+                        <li><strong>官方部落格：</strong>anthropic.com/blog</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>🎓 學習建議</h3>
+                    <ul>
+                        <li>每天花 10 分鐘練習</li>
+                        <li>嘗試不同類型的任務</li>
+                        <li>記錄好用的提示詞</li>
+                        <li>加入 AI 相關社群交流</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success">
+                <strong>🌟 最重要的技巧：</strong>多練習！用得越多，就越能發現 Claude 的潛力
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="content-card center">
+            <div class="emoji-large">🎉</div>
+            <h1>恭喜完成課程！</h1>
+            <p style="font-size: 22px; color: #666; margin: 30px 0;">
+                你已經掌握了 Claude 的核心技能！
+            </p>
+            <div class="two-col" style="text-align: left; margin-top: 30px;">
+                <div class="concept-card">
+                    <h3>🏆 課程回顧</h3>
+                    <ul>
+                        <li>Part 1-2：基礎入門</li>
+                        <li>Part 3：提示詞工程</li>
+                        <li>Part 4-5：文件與圖片</li>
+                        <li>Part 6：程式碼協助</li>
+                        <li>Part 7-8：寫作與翻譯</li>
+                        <li>Part 9-10：數據與進階</li>
+                    </ul>
+                </div>
+                <div class="concept-card">
+                    <h3>🚀 下一步</h3>
+                    <ul>
+                        <li>實際應用到工作中</li>
+                        <li>建立自己的提示詞庫</li>
+                        <li>探索 Claude Desktop</li>
+                        <li>嘗試 Claude API</li>
+                        <li>分享你的經驗！</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="box success" style="margin-top: 30px;">
+                <strong>感謝學習！</strong>祝你在 AI 的世界裡大展身手！🎊
+            </div>
+        </div>
+    </div>
+
+    <div class="indicators"></div>
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const totalSlides = slides.length;
+        function createIndicators() { const c = document.querySelector('.indicators'); for (let i = 0; i < totalSlides; i++) { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); d.onclick = () => goToSlide(i); c.appendChild(d); } }
+        function updateSlide() { slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide)); document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide)); }
+        function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateSlide(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateSlide(); }
+        function goToSlide(n) { currentSlide = n; updateSlide(); }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'f') toggleFullscreen(); });
+        createIndicators();
+    </script>
+</body>
+</html>
